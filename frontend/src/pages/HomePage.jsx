@@ -1,13 +1,24 @@
 import { SignInButton} from '@clerk/react'
 import { Link } from 'react-router'
 import {ArrowRightIcon, Bug, ZapIcon, CheckIcon, VideoIcon, Code2Icon,UsersIcon} from "lucide-react"
-import ThemeSwitcher, { useTheme, getHeroForTheme } from "../components/ThemeSwitcher"
+import { useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
+import ThemeSwitcher, { useTheme, getHeroForTheme, HERO_FAMILIES } from "../components/ThemeSwitcher"
+import { PROBLEMS } from "../data/problems"
+import { sessionApi } from "../api/session"
 
 const HomePage = () => {
   const theme = useTheme();
 
   // Hero artwork follows the active theme's colour family.
   const heroSrc = getHeroForTheme(theme);
+
+  // warm the cache with every hero so switching theme swaps the art instantly
+  useEffect(() => {
+    Object.values(HERO_FAMILIES).forEach(({ src }) => { new Image().src = src; });
+  }, []);
+
+  const { data: stats } = useQuery({ queryKey: ["sessionStats"], queryFn: sessionApi.getSessionStats });
 
   return (
     <>
@@ -87,21 +98,16 @@ const HomePage = () => {
                   <ArrowRightIcon className="size-5" />
                 </button>
               </SignInButton>
-
-              <button className="px-7 py-4 bg-base-100 border-2 border-primary text-primary font-mono font-bold uppercase tracking-widest brut-press flex items-center gap-2">
-                <VideoIcon className="size-5" />
-                Watch Demo
-              </button>
             </div>
 
             {/* STATS */}
             <div className="grid grid-cols-3 border-2 border-primary bg-base-100">
               <div className="p-4 border-r-2 border-primary">
-                <div className="font-mono text-2xl font-bold text-primary">Counting</div>
-                <div className="brut-meta text-base-content/50 mt-1">Active Users</div>
+                <div className="font-mono text-2xl font-bold text-primary">{Object.keys(PROBLEMS).length}</div>
+                <div className="brut-meta text-base-content/50 mt-1">Problems</div>
               </div>
               <div className="p-4 border-r-2 border-primary">
-                <div className="font-mono text-2xl font-bold text-secondary">Counting</div>
+                <div className="font-mono text-2xl font-bold text-secondary">{stats?.sessions ?? "—"}</div>
                 <div className="brut-meta text-base-content/50 mt-1">Sessions</div>
               </div>
               <div className="p-4">

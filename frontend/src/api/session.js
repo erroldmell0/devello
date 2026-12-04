@@ -11,6 +11,11 @@ export const sessionApi = {
         return response.data
     }, 
 
+    getSessionStats: async() => {
+        const response = await api.get("/sessions/stats");
+        return response.data
+    },
+
     getMyRecentSessions: async() => {
         const response = await api.get("/sessions/my-recent");
         return response.data

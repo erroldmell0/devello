@@ -170,3 +170,13 @@ export async function endSession(req, res) {
         res.status(500).json({ message: "Internal server error" });
     }
 }
+// public - the home page shows it before anyone signs in
+export async function getSessionStats(_, res) {
+    try {
+        const sessions = await Session.estimatedDocumentCount();
+        res.status(200).json({ sessions });
+    } catch(error) {
+        console.log("Error in getSessionStats", error.message);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
